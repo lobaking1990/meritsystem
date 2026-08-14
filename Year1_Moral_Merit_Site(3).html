@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffb703">
+<link rel="manifest" href="manifest.webmanifest">
+<title>一年级品德积分站 · Year 1 Moral Merit</title>
+<style>
+:root {
+  --ink:#22304a; --muted:#73809a; --panel:#ffffffee; --yellow:#ffd43b; --orange:#ff922b;
+  --green:#69db7c; --red:#ff8787; --blue:#74c0fc; --purple:#b197fc; --shadow:0 12px 32px rgba(56,69,110,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--ink);
+background:
+radial-gradient(circle at 8% 8%,#fff3bf 0 7%,transparent 8%),
+radial-gradient(circle at 92% 7%,#d0ebff 0 8%,transparent 9%),
+linear-gradient(180deg,#fff9e8,#eef8ff);min-height:100vh}
+header{padding:20px 16px 8px;text-align:center}
+h1{margin:0;font-size:clamp(28px,5vw,48px);font-weight:1000}
+.subtitle{font-weight:800;color:#6b7280;margin-top:5px}
+.wrap{max-width:1280px;margin:auto;padding:10px 16px 45px}
+.panel{background:var(--panel);border:2px solid white;border-radius:26px;box-shadow:var(--shadow);padding:16px;margin:14px 0}
+.topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;position:sticky;top:8px;z-index:12;backdrop-filter:blur(10px)}
+.group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,input,select{font:inherit}
+button{border:0;border-radius:16px;padding:11px 14px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.07);transition:.15s}
+button:hover{transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.07)}
+.btn-yellow{background:var(--yellow);color:#5f4300}.btn-blue{background:#d0ebff;color:#1864ab}.btn-green{background:#d3f9d8;color:#2b8a3e}
+.btn-red{background:#ffe3e3;color:#c92a2a}.btn-purple{background:#e5dbff;color:#5f3dc4}.btn-gray{background:#f1f3f5;color:#495057}
+input,select{border:2px solid #dbe4ff;border-radius:14px;padding:11px 12px;background:white;outline:none}
+input:focus,select:focus{border-color:#74c0fc}
+.search{min-width:240px}
+.section-title{font-size:21px;font-weight:1000;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:white;border-radius:20px;padding:14px;text-align:center;border:2px solid #f1f3f5}
+.stat strong{display:block;font-size:28px;color:#f08c00;overflow:hidden;text-overflow:ellipsis}
+.small{font-size:12px;color:var(--muted)}
+.value-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.value{padding:13px;border-radius:20px;background:#f8f9fa;border:3px solid transparent;text-align:center;cursor:pointer;font-weight:1000;transition:.15s}
+.value:hover{transform:translateY(-2px)}.value.active{border-color:var(--orange);background:#fff4e6}
+.value .icon{font-size:29px;display:block}.value small{color:#6b7280}
+.student-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:13px}
+.card{position:relative;background:white;border:2px solid #edf2ff;border-radius:24px;padding:14px;text-align:center;box-shadow:0 8px 20px rgba(40,50,80,.08)}
+.card.champion{outline:4px solid #ffd43b}
+.ribbon{position:absolute;right:-4px;top:10px;background:#ffd43b;padding:5px 9px;border-radius:12px 0 0 12px;font-size:11px;font-weight:1000}
+.avatar{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:auto;background:linear-gradient(135deg,#ffd43b,#74c0fc);font-size:33px;border:5px solid white;box-shadow:0 5px 14px rgba(0,0,0,.12)}
+.name{font-size:20px;font-weight:1000;margin:7px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score{font-size:39px;font-weight:1000;color:#f08c00;line-height:1}
+.tier{min-height:22px;font-size:12px;font-weight:900;margin-top:5px;color:#5f3dc4}
+.badges{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px;min-height:29px}
+.badge{background:#f1f3f5;border-radius:999px;padding:4px 7px;font-size:15px}
+.actions{display:flex;gap:7px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.plus{background:#d3f9d8;color:#2b8a3e;min-width:55px}.minus{background:#ffe3e3;color:#c92a2a;min-width:55px}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.podium{border-radius:18px;padding:14px;text-align:center;background:#f8f9fa}
+.podium .medal{font-size:34px}.podium b{display:block;font-size:18px}.podium strong{font-size:26px;color:#f08c00}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #edf2f7;text-align:left}
+.history-list{max-height:280px;overflow:auto}.log{padding:9px 10px;border-bottom:1px dashed #dee2e6;font-size:14px}
+.overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+.modal{max-width:450px;width:100%;background:white;border-radius:24px;padding:20px;box-shadow:var(--shadow)}
+.modal h3{margin-top:0}.modal-row{display:flex;gap:8px;flex-wrap:wrap}.modal input{flex:1;min-width:160px}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-100px);background:#212529;color:white;padding:14px 18px;border-radius:18px;font-weight:1000;z-index:60;transition:.25s;box-shadow:var(--shadow)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;pointer-events:none;font-size:36px;animation:pop .85s ease forwards;z-index:70}
+@keyframes pop{0%{transform:scale(.3);opacity:0}40%{opacity:1}100%{transform:translateY(-110px) rotate(20deg) scale(1.35);opacity:0}}
+.locked .teacher-only{filter:grayscale(1);opacity:.42;pointer-events:none}
+.hidden{display:none!important}
+.notice{background:#fff9db;border:2px solid #ffe066;border-radius:18px;padding:11px 13px;font-weight:800;font-size:13px}
+@media(max-width:720px){.top3{grid-template-columns:1fr}.group{width:100%}.group>*{flex:1}.search{min-width:0}}
+@media print{.topbar,.values,.history,.actions,.teacher-only,.notice{display:none!important}body{background:white}.panel{box-shadow:none;border:1px solid #ddd}.student-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div id="toast" class="toast">⭐ Merit!</div>
+
+<div id="pinOverlay" class="overlay">
+  <div class="modal">
+    <h3>🔐 教师模式 / Mod Guru</h3>
+    <p>输入教师 PIN 以更改积分和班级资料。</p>
+    <div class="modal-row">
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN">
+      <button class="btn-yellow" onclick="unlock()">解锁 / Buka</button>
+      <button class="btn-gray" onclick="closeModal('pinOverlay')">取消</button>
+    </div>
+    <p class="small">默认 PIN / PIN asal: 1234</p>
+  </div>
+</div>
+
+<div id="studentOverlay" class="overlay">
+  <div class="modal">
+    <h3>➕ 添加学生 / Tambah Murid</h3>
+    <div style="display:grid;gap:10px">
+      <input id="studentName" placeholder="学生姓名 / Nama murid">
+      <select id="studentAvatar">
+        <option value="👦">👦 男生 / Lelaki</option>
+        <option value="👧">👧 女生 / Perempuan</option>
+      </select>
+      <div class="modal-row">
+        <button class="btn-yellow" onclick="addStudent()">添加</button>
+        <button class="btn-gray" onclick="closeModal('studentOverlay')">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="deleteStudentOverlay" class="overlay">
+  <div class="modal">
+    <h3>🗑️ 删除学生 / Padam Murid</h3>
+    <p class="small">请选择要删除的学生。删除后，该学生的积分记录也会从班级名单中移除。</p>
+    <div style="display:grid;gap:10px">
+      <select id="deleteStudentSelect"></select>
+      <div class="modal-row">
+        <button class="btn-red" onclick="deleteSelectedStudent()">🗑️ 删除 / Padam</button>
+        <button class="btn-gray" onclick="closeModal('deleteStudentOverlay')">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <h1>🌟 一年级品德积分站</h1>
+  <div class="subtitle">Sistem Merit Pendidikan Moral Tahun 1</div>
+</header>
+
+<div id="app" class="wrap locked">
+  <section class="panel topbar">
+    <div class="group">
+      <button class="btn-purple" onclick="openPin()">🔐 教师模式</button>
+      <button class="btn-gray" onclick="lockTeacher()">🔒 锁定</button>
+      <button class="btn-yellow teacher-only" onclick="openStudentModal()">➕ 添加学生 / Tambah</button>
+      <button class="btn-red teacher-only" onclick="openDeleteStudentModal()">🗑️ 删除学生 / Padam</button>
+      <input id="searchBox" class="search" placeholder="🔎 搜索学生 / Cari murid" oninput="renderStudents()">
+    </div>
+    <div class="group">
+      <button class="btn-blue" onclick="toggleRanking()">🏆 排行榜</button>
+      <button class="btn-green" onclick="window.print()">🖨️ 打印</button>
+      <button class="btn-blue teacher-only" onclick="exportCSV()">📥 CSV</button>
+      <button class="btn-purple teacher-only" onclick="setChampion()">🌟 本周模范生</button>
+      <button class="btn-red teacher-only" onclick="weeklyReset()">🗓️ 重置至 50</button>
+      <button class="btn-red teacher-only" onclick="resetToDefault()">♻️ 恢复默认 / Reset Default</button>
+      <button class="btn-gray teacher-only" onclick="changePIN()">⚙️ PIN</button>
+    </div>
+  </section>
+
+  <div class="notice">💡 本班共有 <b>37</b> 位学生。所有学生的默认起始积分都是 <b>50</b>。</div>
+
+  <section class="panel">
+    <div class="section-title">📊 班级概览 / Ringkasan Kelas</div>
+    <div class="stats">
+      <div class="stat"><span>👧👦</span><strong id="statStudents">0</strong><div class="small">学生 / Murid</div></div>
+      <div class="stat"><span>⭐</span><strong id="statTotal">0</strong><div class="small">总积分 / Jumlah Merit</div></div>
+      <div class="stat"><span>💖</span><strong id="statValue">善良</strong><div class="small">当前品德 / Nilai Dipilih</div></div>
+      <div class="stat"><span>🏆</span><strong id="statChampion">—</strong><div class="small">本周模范生</div></div>
+    </div>
+  </section>
+
+  <section class="panel values">
+    <div class="section-title">💖 选择品德价值 / Pilih Nilai Moral</div>
+    <div id="valueGrid" class="value-grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title">👧👦 学生积分 / Merit Murid</div>
+    <div id="studentGrid" class="student-grid"></div>
+  </section>
+
+  <section id="rankingPanel" class="panel">
+    <div class="section-title">🏆 排行榜 / Kedudukan</div>
+    <div id="top3" class="top3"></div>
+    <div style="overflow:auto;margin-top:12px">
+      <table>
+        <thead><tr><th>#</th><th>学生 / Murid</th><th>积分 / Mata</th><th>徽章 / Lencana</th></tr></thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel history">
+    <div class="section-title">📚 积分记录 / Rekod Merit</div>
+    <div id="historyList" class="history-list"></div>
+  </section>
+</div>
+
+<script>
+const INITIAL_STUDENTS = [{"name": "柯青青", "score": 50, "avatar": "👦"}, {"name": "陈俊杰", "score": 50, "avatar": "👧"}, {"name": "黄勇杰", "score": 50, "avatar": "👦"}, {"name": "程伶姚", "score": 50, "avatar": "👧"}, {"name": "谭宇翔", "score": 50, "avatar": "👦"}, {"name": "艾贝拉", "score": 50, "avatar": "👧"}, {"name": "罗义翔", "score": 50, "avatar": "👦"}, {"name": "昕蒂雅", "score": 50, "avatar": "👧"}, {"name": "余俊宏", "score": 50, "avatar": "👦"}, {"name": "黄恩娜", "score": 50, "avatar": "👧"}, {"name": "黄宇琦", "score": 50, "avatar": "👦"}, {"name": "娜拉", "score": 50, "avatar": "👧"}, {"name": "维拉", "score": 50, "avatar": "👦"}, {"name": "詹子芯", "score": 50, "avatar": "👧"}, {"name": "章秀琪", "score": 50, "avatar": "👦"}, {"name": "王雨芯", "score": 50, "avatar": "👧"}, {"name": "林愉庭", "score": 50, "avatar": "👦"}, {"name": "许为顺", "score": 50, "avatar": "👧"}, {"name": "吴伊胜", "score": 50, "avatar": "👦"}, {"name": "叶勇俊", "score": 50, "avatar": "👧"}, {"name": "陈安琪", "score": 50, "avatar": "👦"}, {"name": "卢昊千", "score": 50, "avatar": "👧"}, {"name": "苏礼嘉", "score": 50, "avatar": "👦"}, {"name": "黄鈞宏", "score": 50, "avatar": "👧"}, {"name": "张家萱", "score": 50, "avatar": "👦"}, {"name": "许能逢", "score": 50, "avatar": "👧"}, {"name": "钱志翰", "score": 50, "avatar": "👦"}, {"name": "许恺恩", "score": 50, "avatar": "👧"}, {"name": "刘柯皞", "score": 50, "avatar": "👦"}, {"name": "林礼胜", "score": 50, "avatar": "👧"}, {"name": "刘格榕", "score": 50, "avatar": "👦"}, {"name": "黄孝芯", "score": 50, "avatar": "👧"}, {"name": "林芷晴", "score": 50, "avatar": "👦"}, {"name": "黄若禕", "score": 50, "avatar": "👧"}, {"name": "陳良诚", "score": 50, "avatar": "👦"}, {"name": "俞成恒", "score": 50, "avatar": "👧"}, {"name": "王猷荣", "score": 50, "avatar": "👦"}];
+const VALUES = [
+  {id:"baik_hati",icon:"💗",zh:"善良",ms:"Baik Hati"},
+  {id:"bertanggungjawab",icon:"✅",zh:"负责任",ms:"Bertanggungjawab"},
+  {id:"hormat",icon:"🙏",zh:"尊重",ms:"Hormat"},
+  {id:"kerjasama",icon:"🤝",zh:"合作",ms:"Kerjasama"},
+  {id:"jujur",icon:"🌈",zh:"诚实",ms:"Jujur"},
+  {id:"rajin",icon:"📚",zh:"勤奋",ms:"Rajin"},
+  {id:"berani",icon:"🦁",zh:"勇敢",ms:"Berani"},
+  {id:"tolong",icon:"🙌",zh:"乐于助人",ms:"Suka Menolong"}
+];
+
+const STORAGE_KEY="year1MoralMeritSite_2026_ClassA_v1";
+const DEFAULT_PIN="1234";
+function uid(){return (crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random())}
+function freshState(){
+  return {
+    pin:DEFAULT_PIN,
+    students:INITIAL_STUDENTS.map(s=>({id:uid(),name:s.name,avatar:s.avatar,score:s.score,badges:{}})),
+    selectedValue:"baik_hati",history:[],championId:null
+  }
+}
+let state=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null")||freshState();
+// Convert any avatars saved by older versions into boy/girl only.
+state.students=(state.students||[]).map((s,i)=>({...s,avatar:(s.avatar==="👦"||s.avatar==="👧")?s.avatar:(i%2===0?"👦":"👧")}));
+localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+let teacherUnlocked=false;
+
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove("show"),1500)}
+function openPin(){document.getElementById("pinOverlay").style.display="flex";setTimeout(()=>document.getElementById("pinInput").focus(),50)}
+function closeModal(id){document.getElementById(id).style.display="none";if(id==="pinOverlay")document.getElementById("pinInput").value=""}
+function unlock(){
+  if(document.getElementById("pinInput").value===state.pin){teacherUnlocked=true;document.getElementById("app").classList.remove("locked");closeModal("pinOverlay");toast("🔓 教师模式已开启")}
+  else toast("❌ PIN 不正确")
+}
+function lockTeacher(){teacherUnlocked=false;document.getElementById("app").classList.add("locked");toast("🔒 已锁定")}
+function changePIN(){
+  if(!teacherUnlocked)return;
+  const p=prompt("输入新的 4 位 PIN / Masukkan PIN baharu (4 digit)",state.pin);
+  if(p&&/^\d{4}$/.test(p)){state.pin=p;save();toast("✅ PIN 已更新")}
+  else if(p!==null)toast("请输入 4 位数字")
+}
+function openStudentModal(){if(teacherUnlocked)document.getElementById("studentOverlay").style.display="flex"}
+function openDeleteStudentModal(){
+  if(!teacherUnlocked)return;
+  const sel=document.getElementById("deleteStudentSelect");
+  sel.innerHTML=state.students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  document.getElementById("deleteStudentOverlay").style.display="flex";
+}
+function deleteSelectedStudent(){
+  if(!teacherUnlocked)return;
+  const id=document.getElementById("deleteStudentSelect").value;
+  const s=state.students.find(x=>x.id===id);
+  if(!s)return;
+  if(confirm(`确定删除 ${s.name}？\nPadam murid ini?`)){
+    state.students=state.students.filter(x=>x.id!==id);
+    if(state.championId===id)state.championId=null;
+    closeModal("deleteStudentOverlay");
+    save();
+    toast("🗑️ 学生已删除 / Murid dipadam");
+  }
+}
+function addStudent(){
+  if(!teacherUnlocked)return;
+  const name=document.getElementById("studentName").value.trim(),avatar=document.getElementById("studentAvatar").value||"👦";
+  if(!name)return toast("请输入学生姓名");
+  state.students.push({id:uid(),name,avatar,score:50,badges:{}});
+  document.getElementById("studentName").value="";closeModal("studentOverlay");save()
+}
+function removeStudent(id){
+  if(!teacherUnlocked)return;
+  const s=state.students.find(x=>x.id===id);
+  if(s&&confirm(`删除 ${s.name}？ / Padam murid ini?`)){
+    state.students=state.students.filter(x=>x.id!==id);
+    if(state.championId===id)state.championId=null;save()
+  }
+}
+function changeScore(id,delta,ev){
+  if(!teacherUnlocked)return toast("🔐 请先开启教师模式");
+  const s=state.students.find(x=>x.id===id),v=VALUES.find(x=>x.id===state.selectedValue);if(!s||!v)return;
+  const before=s.score;s.score=Math.max(0,s.score+delta);const actual=s.score-before;
+  if(actual>0){s.badges[v.id]=(s.badges[v.id]||0)+actual;confetti(ev)}
+  state.history.unshift({time:new Date().toLocaleString(),name:s.name,delta:actual,value:`${v.zh} / ${v.ms}`});
+  state.history=state.history.slice(0,250);save();toast(`${actual>=0?"⭐":"↩"} ${s.name} ${actual>=0?"+":""}${actual}`)
+}
+function weeklyReset(){
+  if(!teacherUnlocked)return;
+  if(confirm("开始新的一周？所有学生将重置为 50 分，徽章和积分记录会清空。\nMulakan minggu baharu dengan 50 mata?")){
+    state.students=state.students.map(s=>({...s,score:50,badges:{}}));
+    state.history=[];state.championId=null;save();toast("🗓️ 全班已重置为 50 分")
+  }
+}
+
+function resetToDefault(){
+  if(!teacherUnlocked)return;
+  const ok=confirm(
+    "⚠️ 确定恢复系统默认设置吗？\n\n"+
+    "• 恢复原本 37 位学生\n"+
+    "• 所有人积分恢复为 50\n"+
+    "• 清除所有徽章与积分记录\n"+
+    "• 清除本周模范生\n"+
+    "• Teacher PIN 恢复为 1234\n"+
+    "• 后来新增的学生也会被移除\n\n"+
+    "Reset semuanya kepada tetapan asal?"
+  );
+  if(!ok)return;
+  state=freshState();
+  teacherUnlocked=false;
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+  document.getElementById("app").classList.add("locked");
+  document.getElementById("searchBox").value="";
+  render();
+  toast("♻️ 已恢复默认设置 / Tetapan asal dipulihkan");
+}
+
+function setChampion(){
+  if(!teacherUnlocked||!state.students.length)return;
+  const sorted=[...state.students].sort((a,b)=>b.score-a.score);
+  const name=prompt("输入本周模范生姓名。\n留空 = 自动选择最高分学生。","");
+  if(name===null)return;
+  if(name.trim()==="")state.championId=sorted[0].id;
+  else{
+    const s=state.students.find(x=>x.name.toLowerCase()===name.trim().toLowerCase());
+    if(!s)return toast("找不到该学生");
+    state.championId=s.id
+  }
+  save();toast("🌟 本周模范生已更新")
+}
+function tier(score){
+  if(score>=100)return "🏆 品德小英雄";
+  if(score>=75)return "🏅 品德小冠军";
+  if(score>=60)return "⭐ 品德小明星";
+  if(score>=50)return "🌱 好品德起点";
+  return "";
+}
+function badgeHTML(s){
+  const entries=Object.entries(s.badges||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  if(!entries.length)return `<span class="small">—</span>`;
+  return entries.map(([id,n])=>{const v=VALUES.find(x=>x.id===id);return `<span class="badge" title="${v.zh} ${n}">${v.icon}${n}</span>`}).join("")
+}
+function renderValues(){
+  const box=document.getElementById("valueGrid");box.innerHTML="";
+  VALUES.forEach(v=>{
+    const d=document.createElement("div");d.className="value "+(v.id===state.selectedValue?"active":"");
+    d.innerHTML=`<span class="icon">${v.icon}</span>${v.zh}<br><small>${v.ms}</small>`;
+    d.onclick=()=>{state.selectedValue=v.id;save()};box.appendChild(d)
+  })
+}
+function renderStudents(){
+  const q=(document.getElementById("searchBox")?.value||"").trim().toLowerCase();
+  const box=document.getElementById("studentGrid");box.innerHTML="";
+  const filtered=state.students.filter(s=>!q||s.name.toLowerCase().includes(q));
+  filtered.forEach(s=>{
+    const d=document.createElement("div");d.className="card "+(state.championId===s.id?"champion":"");
+    d.innerHTML=`
+      ${state.championId===s.id?'<div class="ribbon">🌟 本周模范</div>':""}
+      <div class="avatar">${s.avatar||"🧒"}</div>
+      <div class="name">${esc(s.name)}</div>
+      <div class="score">${s.score}</div>
+      <div class="small">积分 / Mata Merit</div>
+      <div class="tier">${tier(s.score)}</div>
+      <div class="badges">${badgeHTML(s)}</div>
+      <div class="actions teacher-only">
+        <button class="plus" onclick="changeScore('${s.id}',1,event)">＋1</button>
+        <button class="plus" onclick="changeScore('${s.id}',5,event)">＋5</button>
+        <button class="minus" onclick="changeScore('${s.id}',-1,event)">－1</button>
+      </div>
+      <button class="btn-gray teacher-only" style="margin-top:8px;padding:6px 10px" onclick="removeStudent('${s.id}')">删除 / Padam</button>`;
+    box.appendChild(d)
+  });
+  if(!filtered.length)box.innerHTML='<div class="small">找不到学生 / Murid tidak dijumpai</div>'
+}
+function renderRank(){
+  const sorted=[...state.students].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+  const medals=["🥇","🥈","🥉"];
+  document.getElementById("top3").innerHTML=sorted.slice(0,3).map((s,i)=>`
+    <div class="podium"><div class="medal">${medals[i]}</div><b>${esc(s.name)}</b><strong>${s.score}</strong><div class="small">mata</div></div>`).join("");
+  document.getElementById("rankBody").innerHTML=sorted.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td><b>${s.score}</b></td><td>${badgeHTML(s)}</td></tr>`).join("")
+}
+function renderHistory(){
+  const box=document.getElementById("historyList");
+  box.innerHTML=state.history.length?state.history.map(h=>`
+    <div class="log"><b>${esc(h.name)}</b> ${h.delta>=0?"+":""}${h.delta} · ${esc(h.value)} <span style="float:right;color:#868e96">${esc(h.time)}</span></div>`).join("")
+    :'<div style="color:#868e96;padding:10px">还没有记录 / Belum ada rekod.</div>'
+}
+function renderStats(){
+  document.getElementById("statStudents").textContent=state.students.length;
+  document.getElementById("statTotal").textContent=state.students.reduce((a,s)=>a+s.score,0);
+  document.getElementById("statValue").textContent=VALUES.find(v=>v.id===state.selectedValue)?.zh||"—";
+  document.getElementById("statChampion").textContent=state.students.find(s=>s.id===state.championId)?.name||"—"
+}
+function toggleRanking(){document.getElementById("rankingPanel").classList.toggle("hidden")}
+function exportCSV(){
+  const rows=[["Rank","Name","Score","Badges"]];
+  [...state.students].sort((a,b)=>b.score-a.score).forEach((s,i)=>{
+    const badges=Object.entries(s.badges||{}).filter(([,n])=>n>0).map(([id,n])=>{const v=VALUES.find(x=>x.id===id);return `${v?.ms||id}:${n}`}).join(" | ");
+    rows.push([i+1,s.name,s.score,badges])
+  });
+  const csv="\ufeff"+rows.map(r=>r.map(x=>`"${String(x).replaceAll('"','""')}"`).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="Year1_Moral_Merit.csv";a.click();URL.revokeObjectURL(a.href)
+}
+function confetti(ev){
+  for(let i=0;i<5;i++){const e=document.createElement("div");e.className="confetti";e.textContent=["⭐","🎉","🌟","✨","💖"][Math.floor(Math.random()*5)];
+  e.style.left=(((ev&&ev.clientX)||innerWidth/2)+(Math.random()*90-45))+"px";e.style.top=(((ev&&ev.clientY)||innerHeight/2)+(Math.random()*30-15))+"px";
+  document.body.appendChild(e);setTimeout(()=>e.remove(),950)}
+}
+function render(){renderValues();renderStudents();renderRank();renderHistory();renderStats()}
+render();
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body>
+</html>
